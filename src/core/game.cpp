@@ -581,6 +581,33 @@ void Machine::auto_play(int player) {
   }
 }
 
+void Machine::auto_hold(int player) {
+  // The port's AUTO PLAY also holds the panels of the holds it is in, as a player would (the
+  // program's own auto play, used by the demo, only presses, so its held notes are drawn as if
+  // let go: the arrow jumps from row to row instead of staying on the receptor). A column is
+  // held while its first arrow not judged in top..top+19 is a hold's body or end, or its head
+  // once it reaches the receptor. Only the drawing sees it: the judge keeps AUTO PLAY's
+  // presses, which are all PERFECT (a held panel in DOUBLE presses inside the PERFECT window,
+  // before the row's other arrows, and could judge the next row early).
+  const int h = 0;
+  const PlayerState& p = p_[doubles() ? column_player(0) : player];
+  const int count = part_count(p);
+  const int from = doubles() ? 0 : player * 5, to = doubles() ? 10 : from + 5;
+  for (int k = from; k < to; ++k) {
+    for (int r = top_[h]; r < top_[h] + 20 && r < count; ++r) {
+      const std::uint8_t v = cell_row(p, r)[k];
+      if (v == 0 || v >= 128) continue;
+      if (v == 11 || v == 12 || (v == 10 && row_d_[h][r - top_[h]] <= 0)) {
+        const int half = k / 5, cell = k % 5;
+        for (int b = 0; b < 5; ++b) {
+          if (kButtonCell[b] == cell) auto_held_ |= kButtons[b] << (half * input::kPlayer2Shift);
+        }
+      }
+      break;
+    }
+  }
+}
+
 void Machine::update_speed(int player) {
   // Each frame before the field: the factor of the part the player
   // plays (bpm * 60 / 14400, 1/60 of a beat a tick) and the speed the shown one goes to (the
@@ -629,7 +656,7 @@ void Machine::draw_hold(Gl2D* gl, PlayerState& p, int sec, int at, int idx, int 
     for (int b = 0; b < 5; ++b) {
       if (kButtonCell[b] == k) bit = kButtons[b] << (base == 0 ? 0 : input::kPlayer2Shift);
     }
-    const bool held = (pad_held_ & bit) != 0;
+    const bool held = ((pad_held_ | auto_held_) & bit) != 0;  // (AUTO PLAY's holds too)
     const double row_len = 60.0 / static_cast<double>(static_cast<float>(rpb));
     int n = 1;
     while (static_cast<double>(y) - row_len * n > -60.0) {
@@ -1341,6 +1368,11 @@ void Machine::game_play(Gl2D& gl) {
   if (auto_play_ || demo_) {
     if (p1) auto_play(0);
     if (p2) auto_play(1);
+  }
+  auto_held_ = 0;
+  if (auto_play_ && !demo_) {
+    if (p1) auto_hold(0);
+    if (p2) auto_hold(1);
   }
   if (p1) judge(0);
   if (p2) judge(1);

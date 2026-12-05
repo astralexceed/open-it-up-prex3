@@ -264,6 +264,7 @@ class Machine {
   void choose_part(PlayerState& p);
   void score(PlayerState& p);
   void auto_play(int player);
+  void auto_hold(int player);
   std::uint8_t* cell_row(const PlayerState& p, int r);
   int part_count(const PlayerState& p) const;
   void draw_field(Gl2D* gl, int base);
@@ -352,6 +353,7 @@ class Machine {
   std::uint32_t repeat_ = 0;  // Held arrows that repeat
   std::uint32_t pad_new_ = 0;   // The game's new panels: P1 low byte, P2 next
   std::uint32_t pad_held_ = 0;  // The panels held
+  std::uint32_t auto_held_ = 0;  // Panels AUTO PLAY holds, for drawing the holds
   int held_frames_[2][5] = {};
   int coins_ = 0;
   std::uint32_t players_ = 0;
