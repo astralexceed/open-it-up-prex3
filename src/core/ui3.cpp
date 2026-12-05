@@ -34,7 +34,8 @@ Sp2 load_sp2(Host& host, std::string_view res, std::string_view text) {
     std::string texture;
     int x = 0, y = 0, w = 0, h = 0, u = 0, v = 0, uw = 0, vh = 0;
     if (!(words >> p.name >> texture >> x >> y >> w >> h >> u >> v >> uw >> vh)) continue;
-    p.texture = host.texture("png/" + std::string(res) + "/" + stem(texture));
+    p.texture_name = stem(texture);
+    p.texture = host.texture("png/" + std::string(res) + "/" + p.texture_name);
     p.x0 = x;
     p.y0 = y;
     p.x1 = x + w;

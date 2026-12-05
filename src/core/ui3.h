@@ -17,6 +17,7 @@ namespace piu {
 struct Sp2Piece {
   std::string name;
   Texture texture;
+  std::string texture_name;  // its texture's file name, without the extension
   int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
   float u0 = 0, v0 = 0, u1 = 0, v1 = 0;
 };
