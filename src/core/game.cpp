@@ -1393,8 +1393,13 @@ void Machine::draw_game_back(Gl2D& gl) {
     draw_life(gl, column_player(0));
     gl.color(1, 1, 1, 1);
     draw_spr(gl, (players_ & (play::kDouble | play::kNightmare)) != 0 ? hud_w_[3] : hud_hd_[3]);
-    draw_frame(gl, 0);
-    draw_frame(gl, 5);
+    // FREEDOM (the code that hides the fixed arrows) leaves the frame out: it is drawn when P1
+    // plays without it, or else P2 does.
+    const auto shown = [&](int k) { return (players_ & (1u << k)) != 0 && (mods_[k] & 0x400) == 0; };
+    if (shown(0) || shown(1)) {
+      draw_frame(gl, 0);
+      draw_frame(gl, 5);
+    }
     field(0);
     field(1);
   } else {
@@ -1406,7 +1411,7 @@ void Machine::draw_game_back(Gl2D& gl) {
       if (h == 1) gl.translate(320, 0);
       draw_spr(gl, hud_[3]);
       gl.pop();
-      draw_frame(gl, h * 5);
+      if ((mods_[h] & 0x400) == 0) draw_frame(gl, h * 5);  // Not with FREEDOM
       field(h);
     }
   }
